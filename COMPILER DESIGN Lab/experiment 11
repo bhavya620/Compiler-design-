@@ -1,0 +1,108 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX 50
+ 
+struct symbol {
+    char name[20];
+    char type[10];
+    int  size;
+    int  addr;
+};
+ 
+struct symbol tab[MAX];
+int n = 0;
+ 
+int sizeOf(char *t) {
+    if (!strcmp(t, "int") || !strcmp(t, "float")) return 4;
+    if (!strcmp(t, "char"))   return 1;
+    if (!strcmp(t, "double")) return 8;
+    return 0;
+}
+ 
+int search(char *name) {
+    for (int i = 0; i < n; i++)
+        if (strcmp(tab[i].name, name) == 0) return i;
+    return -1;
+}
+ 
+/* recompute addresses sequentially starting from 1000 */
+void assignAddress() {
+    int a = 1000;
+    for (int i = 0; i < n; i++) { tab[i].addr = a; a += tab[i].size; }
+}
+ 
+void insert() {
+    char name[20], type[10];
+    printf("Enter name and type (int/float/char/double): ");
+    scanf("%s %s", name, type);
+    if (search(name) != -1) { printf("Symbol '%s' already exists!\n", name); return; }
+    if (sizeOf(type) == 0)  { printf("Invalid data type '%s'\n", type); return; }
+    if (n == MAX)           { printf("Symbol table is full!\n"); return; }
+    strcpy(tab[n].name, name);
+    strcpy(tab[n].type, type);
+    tab[n].size = sizeOf(type);
+    n++;
+    assignAddress();
+    printf("Symbol '%s' inserted.\n", name);
+}
+ 
+void display() {
+    if (n == 0) { printf("Symbol table is empty.\n"); return; }
+    printf("\n%-5s %-10s %-8s %-6s %-8s\n", "S.No", "Name", "Type", "Size", "Address");
+    printf("----------------------------------------------\n");
+    for (int i = 0; i < n; i++)
+        printf("%-5d %-10s %-8s %-6d %-8d\n", i + 1, tab[i].name, tab[i].type, tab[i].size, tab[i].addr);
+    printf("\n");
+}
+ 
+void searchSymbol() {
+    char name[20];
+    printf("Enter name to search: ");
+    scanf("%s", name);
+    int i = search(name);
+    if (i == -1) printf("Symbol '%s' not found.\n", name);
+    else printf("Found: %s  type=%s  size=%d  address=%d\n", tab[i].name, tab[i].type, tab[i].size, tab[i].addr);
+}
+ 
+void modify() {
+    char name[20], type[10];
+    printf("Enter name and new type: ");
+    scanf("%s %s", name, type);
+    int i = search(name);
+    if (i == -1) { printf("Symbol '%s' not found.\n", name); return; }
+    if (sizeOf(type) == 0) { printf("Invalid data type '%s'\n", type); return; }
+    strcpy(tab[i].type, type);
+    tab[i].size = sizeOf(type);
+    assignAddress();
+    printf("Symbol '%s' modified.\n", name);
+}
+ 
+void delete_symbol() {
+    char name[20];
+    printf("Enter name to delete: ");
+    scanf("%s", name);
+    int i = search(name);
+    if (i == -1) { printf("Symbol '%s' not found.\n", name); return; }
+    for (int j = i; j < n - 1; j++) tab[j] = tab[j + 1];
+    n--;
+    assignAddress();
+    printf("Symbol '%s' deleted.\n", name);
+}
+ 
+int main() {
+    int ch;
+    do {
+        printf("\n1.Insert 2.Display 3.Search 4.Modify 5.Delete 6.Exit\nEnter choice: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: insert();        break;
+            case 2: display();       break;
+            case 3: searchSymbol();  break;
+            case 4: modify();        break;
+            case 5: delete_symbol(); break;
+            case 6: printf("Exiting...\n"); break;
+            default: printf("Invalid choice!\n");
+        }
+    } while (ch != 6);
+    return 0;
+}
